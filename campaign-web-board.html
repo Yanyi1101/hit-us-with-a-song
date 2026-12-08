@@ -1,0 +1,766 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title data-copy="boardPageTitle">Hit Us With a Song · Campaign website architecture</title>
+<meta name="description" data-meta="boardMeta" content="A design companion to the paper theatre, with scene sketches, interaction notes and references.">
+<style>
+:root {
+  --ink: #1b1a17;
+  --muted: #5f584f;
+  --paper: #f7f3eb;
+  --card: #fffdf8;
+  --line: #d5cec2;
+  --red: #a82032;
+  --red-light: #ffb0b7;
+  --stage: #201c1e;
+  --page: 77rem;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: var(--anchor-offset, 5rem); }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.65 system-ui, -apple-system, "PingFang SC", sans-serif; }
+a { color: var(--red); text-underline-offset: .22em; }
+a:hover { text-decoration-thickness: .15em; }
+:focus-visible { outline: .16rem solid #116ba6; outline-offset: .22rem; }
+.topbar :focus-visible, .hero :focus-visible { outline-color: #a6d9ff; }
+.skip { position: fixed; top: .5rem; left: 1rem; z-index: 5; padding: .5rem 1rem; background: white; transform: translateY(-170%); }
+.skip:focus { transform: translateY(0); }
+.wrap { width: min(var(--page), 100% - clamp(2rem, 7vw, 7rem)); margin-inline: auto; }
+.topbar { position: sticky; top: 0; z-index: 3; color: white; background: var(--stage); border-bottom: 1px solid #4c4143; }
+.topbar .wrap { min-height: 3.8rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.topbar a { color: inherit; }
+.brand { text-decoration: none; font-weight: 800; letter-spacing: -.01em; }
+.topbar ul { display: flex; list-style: none; padding: 0; margin: 0; gap: clamp(.8rem, 2.4vw, 2.25rem); }
+.topbar nav a { font-size: .9rem; text-decoration: none; padding-block: .6rem; display: block; }
+.topbar nav a:hover, .brand:hover { color: var(--red-light); }
+.hero { background: var(--stage); color: white; padding: clamp(3.3rem, 7.5vw, 7rem) 0; border-bottom: .35rem solid var(--red); }
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); align-items: end; gap: clamp(2rem, 7vw, 7rem); }
+.kicker, .route { margin: 0 0 .8rem; color: var(--red); font-size: .83rem; font-weight: 750; letter-spacing: .025em; }
+.hero .kicker { color: var(--red-light); }
+h1, h2, h3, h4, p { margin-top: 0; }
+h1 { font: 900 clamp(3rem, 8.1vw, 7.65rem)/.94 system-ui, sans-serif; letter-spacing: -.047em; margin-bottom: 1.3rem; text-wrap: balance; }
+.slogan { font-size: clamp(1rem, 2.4vw, 1.6rem); font-weight: 650; margin-bottom: 0; }
+.hero aside { border-left: 1px solid #6c5a5d; padding-left: 1.35rem; color: #e3d9d8; }
+.hero aside p { margin-bottom: .55rem; }
+.hero aside a { color: var(--red-light); }
+main { padding-block: clamp(2.75rem, 6vw, 5rem); }
+main section + section { margin-top: clamp(3.4rem, 7vw, 6rem); }
+h2 { font-size: clamp(1.65rem, 3.7vw, 2.7rem); line-height: 1.16; letter-spacing: -.025em; margin-bottom: .8rem; }
+h3 { font-size: 1.19rem; line-height: 1.3; margin-bottom: .6rem; }
+h4 { font-size: 1.03rem; margin-bottom: .45rem; }
+.intro { color: var(--muted); max-width: 49rem; margin-bottom: 1.5rem; }
+.map { display: grid; gap: .85rem; padding: clamp(1rem, 3vw, 2rem); border: 1px solid var(--line); background: var(--card); }
+.map-row { display: grid; grid-template-columns: 8.7rem 1fr; align-items: start; gap: .8rem 1rem; }
+.map-row > strong { font-size: .9rem; padding-block: .43rem; }
+.track { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
+.track a { color: var(--ink); background: var(--paper); border: 1px solid var(--line); text-decoration: none; font-size: .87rem; padding: .38rem .65rem; border-radius: .18rem; }
+.track a:hover { color: var(--red); border-color: var(--red); }
+.track span { color: var(--muted); }
+.caption { margin: 1rem 0 0; color: var(--muted); font-size: .9rem; }
+.screens { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; gap: .9rem; }
+.screen { border: 1px solid var(--line); background: var(--card); min-width: 0; display: flex; flex-direction: column; }
+.frame { min-height: 12.25rem; display: grid; align-content: center; gap: .45rem; padding: 1.05rem; background: #ebe6db; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.frame.stage { background: var(--stage); color: white; }
+.frame.stage p { color: #ebdddd; }
+.frame.stage a { color: var(--red-light); }
+.frame strong { font-size: 1.18rem; line-height: 1.2; }
+.frame p, .frame small { margin: 0; font-size: .76rem; line-height: 1.4; }
+.frame a { font-size: .82rem; width: fit-content; font-weight: 750; }
+.field, .chip, .sheet { background: var(--card); border: 1px solid #aaa195; }
+.field { padding: .28rem .45rem; width: min(100%, 17rem); }
+.sheet { padding: .4rem .6rem .55rem; }
+.chips { display: flex; flex-wrap: wrap; gap: .3rem; }
+.chip { padding: .22rem .38rem; }
+.papers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .3rem; }
+.notes { padding: 1rem; }
+.notes p { margin-bottom: 0; font-size: .9rem; }
+.notes .route { margin-bottom: .35rem; font-size: .72rem; font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
+.support { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; }
+.support article { border: 1px solid var(--line); background: var(--card); padding: 1.05rem; }
+.support p { margin-bottom: .45rem; font-size: .92rem; }
+.support p:last-child { margin-bottom: 0; color: var(--muted); }
+.support .route { font-size: .75rem; font-family: ui-monospace, monospace; margin-bottom: .32rem; }
+.receipt { background: var(--paper); border: 1px solid var(--line); padding: .6rem .75rem; margin: .65rem 0; }
+.moves { display: grid; gap: .9rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.moves article { background: var(--card); border: 1px solid var(--line); padding: 1.1rem; }
+.moves dl { margin: 0; }
+.moves dt { font-weight: 760; margin-top: .76rem; }
+.moves dd { margin: .12rem 0 0; font-size: .9rem; color: var(--muted); }
+.moves .full { grid-column: 1 / -1; }
+.build { border-left: .25rem solid var(--red); padding-left: 1.1rem; }
+footer { border-top: 1px solid var(--line); padding-block: 1rem 2rem; }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; }
+footer p { margin: 0; color: var(--muted); font-size: .86rem; }
+@media (max-width: 57rem) {
+  .hero .wrap { grid-template-columns: 1fr; }
+  .hero aside { max-width: 35rem; }
+  .screens { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 36rem) {
+  html { scroll-padding-top: var(--anchor-offset, 10rem); }
+  .topbar .wrap { flex-wrap: wrap; gap: 0; padding-block: .35rem; width: calc(100% - 2rem); }
+  .topbar nav { flex-basis: 100%; }
+  .topbar nav ul { flex-wrap: wrap; }
+  .topbar nav a { padding-block: .32rem; }
+  .map-row, .screens, .support, .moves { grid-template-columns: minmax(0, 1fr); }
+  .map-row { gap: .1rem; }
+  .frame { min-height: 10rem; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[hidden] { display: none !important; }
+button, select, textarea { font: inherit; }
+button, select, summary { cursor: pointer; }
+.topbar nav { margin-inline-start: auto; }
+.language { position: relative; }
+.language summary { font-size: .85rem; padding: .45rem .65rem; border: 1px solid #958187; border-radius: .25rem; white-space: nowrap; }
+.language summary::marker { color: var(--red-light); }
+.language-panel { position: absolute; right: 0; top: calc(100% + .4rem); width: min(19rem, 100vw - 2rem); display: grid; gap: .4rem; background: var(--card); color: var(--ink); border: 1px solid var(--line); padding: .9rem; box-shadow: 0 .6rem 1.4rem #201c1e25; }
+.language-panel label { font-size: .82rem; font-weight: 700; }
+.language-panel select { min-height: 2.6rem; max-width: 100%; background: white; color: var(--ink); border: 1px solid #958b80; }
+.language-panel :focus-visible { outline-color: #116ba6; }
+.language-panel p { margin: .25rem 0 0; color: var(--muted); font-size: .82rem; }
+.language-panel button { padding: .42rem .6rem; border: 1px solid var(--red); border-radius: .25rem; color: var(--red); background: white; justify-self: start; }
+.locale-note { margin-top: .9rem; max-width: 48rem; }
+.locale-note summary { color: var(--red); font-weight: 700; }
+.locale-note p { margin: .4rem 0 0; font-size: .9rem; color: var(--muted); }
+.steps { display: flex; flex-wrap: wrap; gap: .3rem; list-style: none; color: var(--muted); font-size: .72rem; padding: 0; margin: 0 0 .1rem; }
+.steps li { padding: .12rem .38rem; border: 1px solid #b6ada0; border-radius: .18rem; }
+.steps [aria-current] { color: white; background: var(--stage); border-color: var(--stage); }
+.paper-picker { margin: 0; padding: 0; border: 0; min-inline-size: 0; }
+.paper-picker legend { padding: 0; margin-bottom: .15rem; font-size: .77rem; font-weight: 700; }
+.papers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.papers label { position: relative; }
+.papers input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.papers span { display: grid; place-items: center; text-align: center; min-height: 2rem; padding: .2rem .3rem; font-size: .74rem; border: 1px solid #afa296; cursor: pointer; transition: transform .18s ease, border-color .18s ease; }
+.papers input:checked + span { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); transform: translateY(-2px); }
+.papers input:focus-visible + span { outline: .16rem solid #116ba6; outline-offset: .18rem; }
+.papers label:nth-child(1) span, .sheet[data-paper="doodle"] { background: #ead0d4; }
+.papers label:nth-child(2) span, .sheet[data-paper="cream"] { background: #fcf1c8; }
+.papers label:nth-child(3) span, .sheet[data-paper="embossed"] { background: #f7f8f6; }
+.papers label:nth-child(4) span, .sheet[data-paper="curtain"] { background: #e7bab3; }
+.sheet { transition: background-color .2s ease; }
+.sheet textarea { display: block; width: 100%; resize: vertical; min-height: 2.75rem; margin-top: .15rem; padding: .25rem; font-size: .78rem; color: var(--ink); background: #fff9; border: 1px solid #85796b; border-radius: .12rem; }
+.support > article { min-width: 0; }
+.hanging { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: .65rem; padding: .7rem .4rem .7rem; border-top: 1px solid #97897c; margin-top: .85rem; }
+.hanging details { position: relative; background: var(--paper); border: 1px solid var(--line); padding: .48rem .58rem; box-shadow: .12rem .18rem 0 #dfd4c4; }
+.hanging details::before { content: ""; position: absolute; width: 1px; height: .7rem; top: -.7rem; left: 50%; background: #97897c; }
+.hanging summary, .printer summary { font-size: .87rem; font-weight: 700; }
+.hanging details small { color: var(--muted); }
+.action-example { margin-top: .75rem; padding: .65rem .8rem; background: var(--paper); border: 1px solid var(--line); }
+.action-example .route { margin-bottom: .35rem; }
+.action-example h4 { margin-bottom: .2rem; }
+.action-example .action-status { color: var(--muted); font-size: .85rem; margin-bottom: .4rem; }
+.printer { padding: .5rem .7rem; margin-block: .65rem; background: #ede5d9; border: 1px solid var(--line); }
+.printer .receipt { font-family: ui-monospace, monospace; background: var(--card); box-shadow: 0 .18rem .38rem #201c1e19; border: 0; border-top: .2rem solid #998b7b; border-bottom: 1px dashed #9e9182; }
+.printer details[open] .receipt { animation: print-receipt .28s ease-out; }
+@keyframes print-receipt { from { clip-path: inset(0 0 100%); transform: translateY(-.3rem); } to { clip-path: inset(0); transform: translateY(0); } }
+.source-links { margin: .5rem 0 0; padding-left: 1.2rem; font-size: .88rem; }
+.reference-list { margin: .55rem 0 0; font-size: .91rem; }
+.reference-list dt { font-weight: 750; }
+.reference-list dd { margin: 0 0 .52rem; color: var(--muted); }
+.full p, .build p { margin-bottom: 0; }
+@media (max-width: 65rem) {
+  html { scroll-padding-top: var(--anchor-offset, 10rem); }
+  .topbar .wrap { flex-wrap: wrap; gap: 0 .6rem; padding-block: .35rem; }
+  .topbar nav { flex-basis: 100%; margin-inline-start: 0; }
+  .topbar nav ul { flex-wrap: wrap; gap: 0 1rem; }
+  .topbar nav a { padding-block: .32rem; font-size: .84rem; }
+}
+@media (max-width: 36rem) {
+  .brand { font-size: .87rem; }
+  .language summary { padding-inline: .42rem; font-size: .75rem; }
+  .hanging { grid-template-columns: minmax(0, 1fr); gap: .9rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .papers span, .sheet { transition: none; }
+  .printer details[open] .receipt { animation: none; }
+}
+</style>
+</head>
+<body id="top">
+<a class="skip" href="#main" data-copy="skip">Skip to content</a>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#top" data-copy="campaignTitle">Hit Us With a Song</a>
+    <details class="language" id="language-settings">
+      <summary><span data-copy="language">Language</span> <span aria-hidden="true">·</span> <b id="active-language" lang="en">English</b></summary>
+      <div class="language-panel">
+        <label for="interface-language" data-copy="interfaceLanguage">Interface language</label>
+        <select id="interface-language">
+          <option value="en" lang="en">English</option>
+          <option value="es" lang="es">Español</option>
+          <option value="zh-Hans" lang="zh-Hans">简体中文</option>
+        </select>
+        <label for="region" data-copy="region">Region</label>
+        <select id="region">
+          <option value="auto" data-copy="automatic">Use device preferences</option>
+          <option value="US" data-copy="us">United States</option>
+          <option value="GB" data-copy="uk">United Kingdom</option>
+          <option value="MX" data-copy="mx">Mexico</option>
+          <option value="ES" data-copy="spain">Spain</option>
+          <option value="CN" data-copy="cn">Mainland China</option>
+        </select>
+        <p id="locale-hint" role="status" data-copy="regionHint">Region suggests a language and sets the date format.</p>
+        <button type="button" id="use-suggestion" hidden></button>
+      </div>
+    </details>
+    <nav aria-labelledby="board-navigation-label">
+      <span class="sr-only" id="board-navigation-label" data-copy="boardNav">Architecture navigation</span>
+      <ul>
+        <li><a href="#map" data-copy="map">Site map</a></li>
+        <li><a href="#participate" data-copy="navFlow">Journey</a></li>
+        <li><a href="#updates" data-copy="navUpdates">Updates</a></li>
+        <li><a href="#motion" data-copy="motion">Motion</a></li>
+        <li><a href="#references" data-copy="references">References</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <div>
+      <p class="kicker" data-copy="edition">Campaign website architecture · v0.2</p>
+      <h1 data-copy="campaignTitle">Hit Us With a Song</h1>
+      <p class="slogan" data-copy="campaignSlogan">Love us. Hate us. Just make us listen.</p>
+    </div>
+    <aside>
+      <p data-copy="overview">Fans choose a song, tell Live Nation what they experienced, then come back to see what changed.</p>
+      <a href="#home" data-copy="homePreview">View home screen ↓</a>
+    </aside>
+  </div>
+</div>
+
+<main class="wrap" id="main">
+  <section id="map" aria-labelledby="map-title">
+    <h2 id="map-title" data-copy="map">Site map</h2>
+    <p class="intro" data-copy="mapIntro">The poster opens the paper theatre. Pick a song, write a letter and deliver it to unlock the campaign updates.</p>
+    <div class="map">
+      <div class="map-row">
+        <strong data-copy="homeLabel">Campaign home</strong>
+        <div class="track"><a href="#home" data-copy="home">Home</a><span aria-hidden="true">→</span><a href="#find" data-copy="pick">Pick a Song</a></div>
+      </div>
+      <div class="map-row">
+        <strong data-copy="flow">Fan journey</strong>
+        <div class="track"><a href="#find" data-copy="find">Find It</a><span aria-hidden="true">→</span><a href="#write" data-copy="write">Write It</a><span aria-hidden="true">→</span><a href="#send" data-copy="send">Hit It. Send It.</a><span aria-hidden="true">→</span><a href="#confirmation" data-copy="confirmation">Confirmation</a></div>
+      </div>
+      <div class="map-row">
+        <strong data-copy="updates">Public updates</strong>
+        <div class="track"><a href="#playlist" data-copy="playlistTitle">The Unfiltered Playlist</a><a href="#actions" data-copy="actionsTitle">We Heard You</a><a href="#concert" data-copy="concertTitle">The Listening Concert</a><a href="#receipts" data-copy="receiptsTitle">Show Your Receipts</a></div>
+      </div>
+    </div>
+    <p class="caption" data-copy="siteNav">In the theatre, changing language keeps the current scene and draft. Delivered letters open the archive. This board contains design sketches of those scenes.</p>
+    <details class="locale-note">
+      <summary data-copy="localePlan">Language and region rules</summary>
+      <p data-copy="localeIntro">English opens by default. The first version also includes Spanish and Simplified Chinese. The language menu displays each language in its own script.</p>
+      <p data-copy="localeRegion">Device preferences or a manually selected region can suggest an available language. Visitors confirm any switch. The menu remembers both choices when local storage is available. Region can format dates and does not change campaign eligibility.</p>
+      <p data-copy="localeContent">Song titles, artist names, fan letters and source documents keep their original wording. The campaign’s instructions and examples are available in all three languages.</p>
+    </details>
+  </section>
+
+  <section id="participate" aria-labelledby="participate-title">
+    <h2 id="participate-title" data-copy="flow">Fan journey</h2>
+    <p class="intro" data-copy="flowIntro">One action per step. Keep the selected song, paper and draft when fans move back or change languages.</p>
+    <ol class="screens">
+      <li class="screen" id="home">
+        <div class="frame stage">
+          <strong data-copy="campaignTitle">Hit Us With a Song</strong>
+          <p data-copy="campaignSlogan">Love us. Hate us. Just make us listen.</p>
+          <p data-copy="heroCopy">Pick a song that captures how you feel about your live music experience. Tell us what you want Live Nation to hear.</p>
+          <a href="#find" data-copy="pickArrow">Pick a Song →</a>
+        </div>
+        <div class="notes">
+          <p class="route">/</p>
+          <h3 data-copy="home">Home</h3>
+          <p data-copy="homeNotes">Use a stage image and one primary action. The short curtain transition leads straight to song search. After participation closes, the home button points to campaign updates.</p>
+        </div>
+      </li>
+      <li class="screen" id="find">
+        <div class="frame">
+          <ol class="steps" aria-label="Participation steps" data-label="progress">
+            <li aria-current="step" data-copy="stepFind">1. Find</li>
+            <li data-copy="stepWrite">2. Write</li>
+            <li data-copy="stepSend">3. Send</li>
+          </ol>
+          <strong data-copy="find">Find It</strong>
+          <p class="field" data-copy="search">Search by song or artist</p>
+          <p class="field" data-copy="songSample">Song title · Artist</p>
+          <small data-copy="songLink">Use an authorized song link</small>
+          <a href="#write" data-copy="continueWrite">Continue to Write It →</a>
+        </div>
+        <div class="notes">
+          <p class="route">/participate · find</p>
+          <h3 data-copy="find">Find It</h3>
+          <p data-copy="findNotes">Show the current step alongside the song search. If a search returns nothing, offer an authorized link. Offer lyric excerpts when rights allow.</p>
+        </div>
+      </li>
+      <li class="screen" id="write">
+        <div class="frame">
+          <ol class="steps" aria-label="Participation steps" data-label="progress">
+            <li data-copy="stepFind">1. Find</li>
+            <li aria-current="step" data-copy="stepWrite">2. Write</li>
+            <li data-copy="stepSend">3. Send</li>
+          </ol>
+          <fieldset class="paper-picker">
+            <legend data-copy="choosePaper">Choose your paper</legend>
+            <div class="papers">
+              <label><input type="radio" name="paper" value="doodle"><span data-copy="doodle">Doodle</span></label>
+              <label><input type="radio" name="paper" value="cream" checked><span data-copy="cream">Cream</span></label>
+              <label><input type="radio" name="paper" value="embossed"><span data-copy="embossed">Embossed</span></label>
+              <label><input type="radio" name="paper" value="curtain"><span data-copy="curtain">Curtain</span></label>
+            </div>
+          </fieldset>
+          <div class="sheet" id="paper-preview" data-paper="cream">
+            <small data-copy="songSample">Song title · Artist</small>
+            <label class="sr-only" for="draft" data-copy="draftLabel">Example message</label>
+            <textarea id="draft" rows="2" autocomplete="off" data-placeholder="question" placeholder="Why did you choose this song?"></textarea>
+          </div>
+          <a href="#send" data-copy="continueSend">Continue to delivery →</a>
+        </div>
+        <div class="notes">
+          <p class="route">/participate · write</p>
+          <h3 data-copy="write">Write It</h3>
+          <p data-copy="writeNotes">Four paper styles, one writing area. Try a slight fan layout on desktop and a compact picker on touch screens. The paper preview changes in place as the fan writes.</p>
+        </div>
+      </li>
+      <li class="screen" id="send">
+        <div class="frame">
+          <ol class="steps" aria-label="Participation steps" data-label="progress">
+            <li data-copy="stepFind">1. Find</li>
+            <li data-copy="stepWrite">2. Write</li>
+            <li aria-current="step" data-copy="stepSend">3. Send</li>
+          </ol>
+          <strong data-copy="chooseSend">Choose how to send your message</strong>
+          <div class="chips"><small class="chip" data-copy="throw">Throw It</small><small class="chip" data-copy="trash">Trash It</small><small class="chip" data-copy="offer">Offer It</small></div>
+          <small data-copy="simpleSend">Simple send is also available.</small>
+          <a href="#confirmation" data-copy="sendMessage">Send my message →</a>
+        </div>
+        <div class="notes">
+          <p class="route">/participate · send</p>
+          <h3 data-copy="send">Hit It. Send It.</h3>
+          <p data-copy="sendNotes">Preview the paper toss, crumple or heart gesture, then confirm with one Send button. Each gesture sends the same feedback. Keep the draft available for a retry after an error.</p>
+        </div>
+      </li>
+      <li class="screen" id="confirmation">
+        <div class="frame">
+          <strong data-copy="received">Message received</strong>
+          <p data-copy="next">Here’s what happens to your feedback next.</p>
+          <p data-copy="reward">Reward eligibility and terms</p>
+          <a href="#updates" data-copy="explore">Explore Campaign Updates →</a>
+        </div>
+        <div class="notes">
+          <p class="route">/participate · confirmation</p>
+          <h3 data-copy="confirmation">Confirmation</h3>
+          <p data-copy="confirmNotes">Confirm receipt, explain how anonymous feedback can be published and show next steps for any applicable rewards. Sharing is optional.</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section id="updates" aria-labelledby="updates-title">
+    <h2 id="updates-title" data-copy="updates">Public updates</h2>
+    <p class="intro" data-copy="updatesIntro">Group updates by theme. Fans can follow an observation to an action and open the receipt behind it. Each page has a coming soon, published and archived state.</p>
+    <div class="support">
+      <article id="playlist">
+        <p class="route">/playlist</p>
+        <h3 data-copy="playlistTitle">The Unfiltered Playlist</h3>
+        <p data-copy="playlistNotes">Theme filters sit above hanging notes. Each note shows a short anonymous excerpt. Open it to read more and find the related response.</p>
+        <div class="hanging">
+          <details>
+            <summary data-copy="ticketQuoteTitle">Ticket prices</summary>
+            <p data-copy="ticketQuote">“I want to know the total cost before I get to checkout.”</p>
+            <small data-copy="exampleFeedback">Example feedback</small>
+          </details>
+          <details>
+            <summary data-copy="accessQuoteTitle">Ticket access</summary>
+            <p data-copy="accessQuote">“It was hard to tell what was still available in the queue.”</p>
+            <small data-copy="exampleFeedback">Example feedback</small>
+          </details>
+        </div>
+        <a href="#actions" data-copy="relatedAction">See related actions →</a>
+      </article>
+      <article id="actions">
+        <p class="route">/actions</p>
+        <h3 data-copy="actionsTitle">We Heard You</h3>
+        <p data-copy="actionsNotes">Give Behind the Price, Fair Access and Fair Partnership a status card. Each card connects the issue, proposed response and next milestone to the relevant receipt.</p>
+        <div class="action-example">
+          <p class="route" data-copy="example">Example record</p>
+          <h4 data-copy="priceTitle">Behind the Price</h4>
+          <p class="action-status" data-copy="nextMilestone">Next milestone · Publish pilot results.</p>
+          <a href="#receipt-example" data-copy="viewReceipt">View commitment receipt →</a>
+        </div>
+      </article>
+      <article id="concert">
+        <p class="route">/concert</p>
+        <h3 data-copy="concertTitle">The Listening Concert</h3>
+        <p data-copy="concertNotes">Explain the concert’s role in the campaign. Publish artist, venue, accessibility and ticket allocation details as they are confirmed, then archive the page after the show.</p>
+      </article>
+      <article id="receipts">
+        <p class="route">/receipts · /receipts/{commitment}</p>
+        <h3 data-copy="receiptsTitle">Show Your Receipts</h3>
+        <p data-copy="receiptsNotes">Lead with status, last updated and the next milestone. Let people filter by theme or status and open a shareable, dated record with sources and verification.</p>
+        <div class="printer">
+          <details id="receipt-example">
+            <summary data-copy="print">Open example receipt ↓</summary>
+            <div class="receipt">
+              <p class="route" data-copy="example">Example record</p>
+              <h4 data-copy="priceTitle">Behind the Price</h4>
+              <p data-copy="receiptSample">Planned · Pilot a consistent total-price display before checkout.</p>
+              <p><span data-copy="dateLabel">Example update</span> <time id="example-date" datetime="2027-05-15">May 15, 2027</time></p>
+              <p data-copy="nextMilestone">Next milestone · Publish pilot results.</p>
+              <p data-copy="receiptEvidence">Evidence to publish · Pilot criteria, results and independent review when available.</p>
+            </div>
+          </details>
+        </div>
+        <p data-copy="receiptMeta">Include the originating concern, owner, due date, status, evidence, verification and update history. Provide a way to ask about a specific commitment.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="motion" aria-labelledby="motion-title">
+    <h2 id="motion-title" data-copy="motionPlan">Motion plan</h2>
+    <p class="intro" data-copy="motionIntro">Use movement to show a change of state. The writing surface, controls and evidence stay easy to read.</p>
+    <div class="moves">
+      <article>
+        <h3 data-copy="firstPass">First pass</h3>
+        <dl>
+          <dt data-copy="hover">Hover feedback</dt><dd data-copy="hoverNote">Give cards and buttons a visible hover, focus and selected state.</dd>
+          <dt data-copy="dropdown">Dropdown menu</dt><dd data-copy="dropdownNote">Open Campaign Updates or Language by click or tap. Support keyboard interaction and Escape.</dd>
+          <dt data-copy="sticky">Sticky navigation</dt><dd data-copy="stickyNote">Keep site navigation visible on public pages. Use a compact progress row in the fan journey.</dd>
+          <dt data-copy="smooth">Smooth scrolling</dt><dd data-copy="smoothNote">Use it for in-page links. Keep the destination below the sticky header.</dd>
+          <dt data-copy="backTop">Back to top</dt><dd data-copy="topNote">Offer it on long lists of fan feedback and receipts.</dd>
+          <dt data-copy="reveal">Scroll reveal</dt><dd data-copy="revealNote">Reveal update cards once. Show forms, error messages and evidence immediately.</dd>
+        </dl>
+      </article>
+      <article>
+        <h3 data-copy="secondPass">Limited trials</h3>
+        <dl>
+          <dt data-copy="magnetic">Magnetic button</dt><dd data-copy="magneticNote">Move only the inner treatment of Pick a Song so its hit area stays fixed.</dd>
+          <dt data-copy="spotlight">Cursor spotlight</dt><dd data-copy="spotlightNote">Try a soft light against the desktop stage background and keep text contrast steady.</dd>
+          <dt data-copy="tilt">Card tilt</dt><dd data-copy="tiltNote">Try it on paper swatches. Keep the writing preview flat.</dd>
+          <dt data-copy="cursor">Custom cursor</dt><dd data-copy="cursorNote">Try a small Preview label beside the existing pointer in the delivery preview.</dd>
+        </dl>
+      </article>
+      <article class="full">
+        <h3 data-copy="keyScenes">Key storyboard moments</h3>
+        <p data-copy="sceneNotes">Show the curtain opening to search, a paper swatch moving into the preview, a delivery gesture before confirmation, and a receipt emerging from its slot. Touch input and reduced-motion settings still expose each final state.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="references" aria-labelledby="references-title">
+    <h2 id="references-title" data-copy="designReferences">Design references</h2>
+    <div class="support">
+      <article>
+        <h3>Pinterest</h3>
+        <p data-copy="pinterestNotes">Use the stage-like slide transition for Home → Find It. Bring layered, selectable paper into Write It, hanging letters into the feedback archive, and the paper roll and printer slot into Show Your Receipts.</p>
+        <ul class="source-links">
+          <li><a href="https://www.pinterest.com/yyNth1/web-interactive-design/" target="_blank" rel="noopener noreferrer" data-copy="pinDesign">Web &amp; Interactive Design</a></li>
+          <li><a href="https://www.pinterest.com/pin/220465344255723589/" target="_blank" rel="noopener noreferrer" data-copy="pinFragments">Interactive Fragments</a></li>
+          <li><a href="https://www.pinterest.com/pin/654218283404113762/" target="_blank" rel="noopener noreferrer" data-copy="pinPrinter">Receipt printer</a></li>
+        </ul>
+      </article>
+      <article>
+        <h3>MotionSites</h3>
+        <dl class="reference-list">
+          <dt lang="en"><a href="https://uidiscovery.com/motionsites/smart-home" target="_blank" rel="noopener noreferrer">Smart Home</a></dt>
+          <dd data-copy="smartHome">Distinct controls and device states inspire commitment cards with a visible status, one main action and immediate feedback.</dd>
+          <dt lang="en"><a href="https://uidiscovery.com/motionsites/spatial-closet" target="_blank" rel="noopener noreferrer">Spatial Closet</a></dt>
+          <dd data-copy="spatial">A selected tile moves into a readable foreground panel. Use that relationship between the four paper swatches and the writing preview.</dd>
+          <dt lang="en"><a href="https://uidiscovery.com/motionsites/forecast-center" target="_blank" rel="noopener noreferrer">Forecast Center</a></dt>
+          <dd data-copy="forecast">Adapt the summary-first layout and ordered forecast strip into a commitment overview and dated milestones. Put the update history below the current status on mobile.</dd>
+          <dt lang="en"><a href="https://uidiscovery.com/motionsites/aurora-onboard" target="_blank" rel="noopener noreferrer">Aurora Onboard</a></dt>
+          <dd data-copy="aurora">Adapt the split progress and task layout for Find, Write and Send. On mobile, put a compact progress row above the current task.</dd>
+        </dl>
+      </article>
+    </div>
+  </section>
+
+  <section class="build" aria-labelledby="build-title">
+    <h2 id="build-title" data-copy="boardTitle">First Web Board</h2>
+    <p data-copy="boardNotes">Show the five fan screens together, with a feedback note and a receipt beside them. Detail Home, Write It and the receipt view first. Use concert photography, strong headlines and paper textures in the notes and receipts.</p>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <p data-copy="footer">Low-fidelity architecture and interaction previews</p>
+    <a href="#top" data-copy="backTop">Back to top</a>
+  </div>
+</footer>
+<script>
+(() => {
+  "use strict";
+  // Each row is English, Spanish and Simplified Chinese.
+  const copy = {
+    skip: ["Skip to content", "Ir al contenido", "跳至正文"],
+    language: ["Language", "Idioma", "语言"],
+    interfaceLanguage: ["Interface language", "Idioma de la interfaz", "界面语言"],
+    region: ["Region", "Región", "地区"],
+    automatic: ["Use device preferences", "Usar las preferencias del dispositivo", "按设备偏好"],
+    us: ["United States", "Estados Unidos", "美国"],
+    uk: ["United Kingdom", "Reino Unido", "英国"],
+    mx: ["Mexico", "México", "墨西哥"],
+    spain: ["Spain", "España", "西班牙"],
+    cn: ["Mainland China", "China continental", "中国大陆"],
+    regionHint: ["Region suggests a language and sets the date format.", "La región sugiere un idioma y define el formato de fecha.", "地区用于建议语言和调整日期格式。"],
+    suggestion: ["Suggested for your settings", "Sugerencia para tu configuración", "根据设置推荐"],
+    boardNav: ["Architecture navigation", "Navegación de la arquitectura", "架构稿导航"],
+    map: ["Site map", "Mapa del sitio", "站点地图"],
+    navFlow: ["Journey", "Recorrido", "粉丝参与"],
+    navUpdates: ["Updates", "Novedades", "公开进展"],
+    flow: ["Fan journey", "Recorrido de fans", "粉丝参与"],
+    updates: ["Public updates", "Novedades públicas", "公开进展"],
+    motion: ["Motion", "Animación", "动效"],
+    references: ["References", "Referencias", "设计参考"],
+    edition: ["Campaign website architecture · v0.2", "Arquitectura del sitio de campaña · v0.2", "活动网站架构 · v0.2"],
+    overview: ["Fans choose a song, tell Live Nation what they experienced, then come back to see what changed.", "Elige una canción, cuéntale a Live Nation qué viviste y vuelve para ver qué cambió.", "粉丝用歌曲和留言讲述现场体验，也可以回来查看反馈带来了哪些改变。"],
+    homePreview: ["View home screen ↓", "Ver la pantalla de inicio ↓", "查看首页草图 ↓"],
+    mapIntro: ["The poster opens the paper theatre. Pick a song, write a letter and deliver it to unlock the campaign updates.", "El cartel abre el teatro de papel. Elige una canción, escribe una carta y entrégala para abrir las novedades de la campaña.", "从开场海报进入纸剧场，选歌、写信并投递后，就能解锁活动进展。"],
+    homeLabel: ["Campaign home", "Inicio de campaña", "活动首页"],
+    home: ["Home", "Inicio", "首页"],
+    pick: ["Pick a Song", "Elige una canción", "选一首歌"],
+    find: ["Find It", "Busca la canción", "选歌"],
+    write: ["Write It", "Escribe tu mensaje", "写信"],
+    send: ["Hit It. Send It.", "Envía tu mensaje", "投递"],
+    confirmation: ["Confirmation", "Confirmación", "确认收到"],
+    siteNav: ["In the theatre, changing language keeps the current scene and draft. Delivered letters open the archive. This board contains design sketches of those scenes.", "En el teatro, cambiar de idioma conserva la escena y el borrador. Al entregar la carta se abre el archivo. Este tablero reúne los bocetos de esas escenas.", "在纸剧场，切换语言会保留当前场景和草稿。投递后可以查看活动档案。此页展示这些场景的设计草图。"],
+    localePlan: ["Language and region rules", "Reglas de idioma y región", "语言与地区规则"],
+    localeIntro: ["English opens by default. The first version also includes Spanish and Simplified Chinese. The language menu displays each language in its own script.", "El sitio abre en inglés. La primera versión también ofrece español y chino simplificado. El menú muestra cada idioma en su propia escritura.", "首次打开时默认为英文，首版也支持西班牙语和简体中文。菜单用各语言自身的写法显示选项。"],
+    localeRegion: ["Device preferences or a manually selected region can suggest an available language. Visitors confirm any switch. The menu remembers both choices when local storage is available. Region can format dates and does not change campaign eligibility.", "Las preferencias del dispositivo o la región elegida pueden sugerir un idioma disponible. El cambio se confirma manualmente. El menú recuerda ambas opciones si hay almacenamiento local. La región puede cambiar el formato de fecha. Los requisitos de participación siguen las condiciones de la campaña.", "设备偏好或手动设置的地区可用于建议现有语言。用户确认后才切换。设备允许本地保存时，菜单会记住两项选择。地区可调整日期格式，参与资格以活动规则为准。"],
+    localeContent: ["Song titles, artist names, fan letters and source documents keep their original wording. The campaign’s instructions and examples are available in all three languages.", "Los títulos de canciones, los nombres de artistas, las cartas y las fuentes conservan su redacción original. Las instrucciones y los ejemplos de la campaña están en los tres idiomas.", "歌名、艺人名、粉丝来信和原始资料保留原文。活动说明和示例提供三种语言。"],
+    flowIntro: ["One action per step. Keep the selected song, paper and draft when fans move back or change languages.", "Una acción por paso. Conserva la canción, el papel y el borrador al retroceder o cambiar de idioma.", "每个步骤只突出一项操作。返回或切换语言时保留已选歌曲、信纸和草稿。"],
+    heroCopy: ["Pick a song that captures how you feel about your live music experience. Tell us what you want Live Nation to hear.", "Elige una canción que refleje lo que sentiste en un concierto. Cuéntanos qué quieres que escuche Live Nation.", "选一首能表达你现场音乐体验的歌，告诉我们你希望 Live Nation 听到什么。"],
+    pickArrow: ["Pick a Song →", "Elige una canción →", "选一首歌 →"],
+    homeNotes: ["Use a stage image and one primary action. The short curtain transition leads straight to song search. After participation closes, the home button points to campaign updates.", "Usa una imagen del escenario y una acción principal. Una breve transición de cortina lleva a la búsqueda. Al cerrar la participación, el botón principal lleva a las novedades.", "主视觉用舞台图，配一个主操作。简短拉幕直接进入选歌。活动停止接收留言后，首页主按钮指向公开进展。"],
+    progress: ["Participation steps", "Pasos de participación", "参与步骤"],
+    stepFind: ["1. Find", "1. Buscar", "1. 选歌"],
+    stepWrite: ["2. Write", "2. Escribir", "2. 写信"],
+    stepSend: ["3. Send", "3. Enviar", "3. 投递"],
+    search: ["Search by song or artist", "Busca por canción o artista", "按歌曲或艺人搜索"],
+    songSample: ["Song title · Artist", "Título · Artista", "歌名 · 艺人"],
+    songLink: ["Use an authorized song link", "Usa un enlace autorizado a la canción", "使用授权的歌曲链接"],
+    continueWrite: ["Continue to Write It →", "Continuar al mensaje →", "继续写信 →"],
+    findNotes: ["Show the current step alongside the song search. If a search returns nothing, offer an authorized link. Offer lyric excerpts when rights allow.", "El buscador muestra el paso actual. Si no hay resultados, ofrece un enlace autorizado. Incluye fragmentos de la letra cuando los derechos lo permitan.", "搜索页显示当前步骤。找不到合适的结果时，可以使用授权歌曲链接。获得授权时提供歌词片段。"],
+    choosePaper: ["Choose your paper", "Elige tu papel", "选择信纸"],
+    doodle: ["Doodle", "Garabatos", "手写涂鸦"],
+    cream: ["Cream", "Crema ilustrado", "奶油手绘"],
+    embossed: ["Embossed", "Relieve plateado", "银白压纹"],
+    curtain: ["Curtain", "Telón", "舞台帷幕"],
+    draftLabel: ["Example message", "Mensaje de ejemplo", "留言示例"],
+    question: ["Why did you choose this song?", "¿Por qué elegiste esta canción?", "为什么选这首歌？"],
+    continueSend: ["Continue to delivery →", "Continuar al envío →", "继续投递 →"],
+    writeNotes: ["Four paper styles, one writing area. Try a slight fan layout on desktop and a compact picker on touch screens. The paper preview changes in place as the fan writes.", "Cuatro estilos de papel y un área para escribir. Prueba una disposición en abanico en escritorio y un selector compacto en pantallas táctiles. La vista del papel se actualiza mientras escribes.", "四款信纸共用一个写信区。桌面可试浅弧排列，触屏用紧凑纸样选择器。换纸在原地更新预览。"],
+    chooseSend: ["Choose how to send your message", "Elige cómo enviar tu mensaje", "选择投递方式"],
+    throw: ["Throw It", "Lanzar", "扔出"],
+    trash: ["Trash It", "Arrugar", "揉成纸团"],
+    offer: ["Offer It", "Ofrecer", "递出爱心"],
+    simpleSend: ["Simple send is also available.", "También puedes usar el envío sencillo.", "也可以使用简化投递。"],
+    sendMessage: ["Send my message →", "Enviar mi mensaje →", "发送我的留言 →"],
+    sendNotes: ["Preview the paper toss, crumple or heart gesture, then confirm with one Send button. Each gesture sends the same feedback. Keep the draft available for a retry after an error.", "Prueba el lanzamiento, el papel arrugado o el gesto de corazón y confirma con el mismo botón. Todos envían el mensaje. Tras un error, conserva el borrador para volver a intentarlo.", "先预览抛纸、揉纸或递出爱心，再用同一个发送按钮确认。三种动作都投递相同的留言。失败后保留草稿供再次尝试。"],
+    received: ["Message received", "Mensaje recibido", "留言已收到"],
+    next: ["Here’s what happens to your feedback next.", "Esto es lo que haremos con tu comentario.", "接下来我们会这样处理你的留言。"],
+    reward: ["Reward eligibility and terms", "Requisitos y condiciones de los incentivos", "奖励资格与条款"],
+    explore: ["Explore Campaign Updates →", "Ver novedades de la campaña →", "查看活动进展 →"],
+    confirmNotes: ["Confirm receipt, explain how anonymous feedback can be published and show next steps for any applicable rewards. Sharing is optional.", "Confirma la recepción, explica cómo pueden publicarse comentarios anónimos e indica los pasos para obtener los incentivos aplicables. Compartir es opcional.", "确认收件，说明匿名反馈可能如何公开，并提示符合条件的参与者如何领取奖励。参与者可自愿分享。"],
+    updatesIntro: ["Group updates by theme. Fans can follow an observation to an action and open the receipt behind it. Each page has a coming soon, published and archived state.", "Agrupa las novedades por tema. Los fans pueden pasar de un comentario a una acción y abrir el comprobante que la respalda. Cada página puede anunciarse, publicarse y archivarse.", "按主题整理进展。粉丝能从反馈找到整改，再打开支撑它的收据。每页设有即将发布、已发布与归档状态。"],
+    playlistNotes: ["Theme filters sit above hanging notes. Each note shows a short anonymous excerpt. Open it to read more and find the related response.", "Los filtros por tema van encima de las notas colgantes. Cada nota muestra un extracto anónimo. Ábrela para leer más y ver la respuesta relacionada.", "主题筛选放在悬挂信纸上方。每张信纸展示匿名摘录，点开可读更多并查看对应回应。"],
+    ticketQuoteTitle: ["Ticket prices", "Precios de las entradas", "票价"],
+    ticketQuote: ["“I want to know the total cost before I get to checkout.”", "«Quiero saber el coste total antes de llegar a la pantalla de pago».", "“我想在结账之前就知道总价。”"],
+    accessQuoteTitle: ["Ticket access", "Acceso a las entradas", "购票机会"],
+    accessQuote: ["“It was hard to tell what was still available in the queue.”", "«En la cola era difícil saber qué entradas seguían disponibles».", "“排队时，我很难知道还有哪些票可以买。”"],
+    exampleFeedback: ["Example feedback", "Comentario de ejemplo", "反馈示例"],
+    relatedAction: ["See related actions →", "Ver acciones relacionadas →", "查看相关整改 →"],
+    actionsNotes: ["Give Behind the Price, Fair Access and Fair Partnership a status card. Each card connects the issue, proposed response and next milestone to the relevant receipt.", "Dedica una tarjeta a los precios, al acceso equitativo y a la colaboración justa. Cada tarjeta relaciona el problema, la respuesta y el siguiente hito con su comprobante.", "为票价、公平购票和公平合作各设一张进展卡，把问题、拟采取的措施和下一步计划连到对应收据。"],
+    viewReceipt: ["View commitment receipt →", "Ver el comprobante del compromiso →", "查看这项承诺的收据 →"],
+    concertNotes: ["Explain the concert’s role in the campaign. Publish artist, venue, accessibility and ticket allocation details as they are confirmed, then archive the page after the show.", "Explica el papel del concierto. Publica los detalles de artistas, recinto, accesibilidad y reparto de entradas a medida que se confirmen. Archiva la página al terminar el evento.", "说明演出在活动中的作用。艺人、场地、无障碍和门票分配信息确认后发布，演出结束后归档。"],
+    receiptsNotes: ["Lead with status, last updated and the next milestone. Let people filter by theme or status and open a shareable, dated record with sources and verification.", "Muestra primero el estado, la última actualización y el siguiente hito. Ofrece filtros por tema y estado, además de un registro con fecha, fuentes y verificación que se pueda compartir.", "先显示状态、最近更新与下一里程碑。提供主题和状态筛选，可打开带日期、来源及核验状态的可分享记录。"],
+    print: ["Open example receipt ↓", "Abrir el comprobante de ejemplo ↓", "打开示例收据 ↓"],
+    example: ["Example record", "Registro de ejemplo", "示例记录"],
+    receiptSample: ["Planned · Pilot a consistent total-price display before checkout.", "Previsto · Probar la visualización uniforme del precio total antes del pago.", "计划中 · 试点在结账前统一展示门票总价。"],
+    dateLabel: ["Example update", "Ejemplo de actualización", "示例更新日期"],
+    receiptEvidence: ["Evidence to publish · Pilot criteria, results and independent review when available.", "Pruebas pendientes de publicar · Criterios, resultados de la prueba piloto y revisión independiente cuando estén disponibles.", "待公开证据 · 试点标准、结果及可用的独立审核。"],
+    nextMilestone: ["Next milestone · Publish pilot results.", "Siguiente hito · Publicar los resultados de la prueba piloto.", "下一里程碑 · 发布试点结果。"],
+    receiptMeta: ["Include the originating concern, owner, due date, status, evidence, verification and update history. Provide a way to ask about a specific commitment.", "Incluye el problema de origen, el responsable, el plazo, el estado, las pruebas, la verificación y el historial. Ofrece un medio de consultar sobre cada compromiso.", "记录原始问题、负责部门、期限、状态、证据、核验和更新历史，并提供针对单项承诺提问的入口。"],
+    motionPlan: ["Motion plan", "Plan de animación", "动效安排"],
+    motionIntro: ["Use movement to show a change of state. The writing surface, controls and evidence stay easy to read.", "El movimiento señala un cambio de estado. La zona de escritura, los controles y las pruebas se mantienen legibles.", "动效用来表达状态变化。写信区、操作按钮和证据保持容易阅读。"],
+    firstPass: ["First pass", "Primera versión", "首版加入"],
+    hover: ["Hover feedback", "Respuesta al puntero", "悬停反馈"],
+    hoverNote: ["Give cards and buttons a visible hover, focus and selected state.", "Distingue los estados de puntero, foco y selección en tarjetas y botones.", "卡片和按钮有清楚的悬停、焦点和选中状态。"],
+    dropdown: ["Dropdown menu", "Menú desplegable", "下拉菜单"],
+    dropdownNote: ["Open Campaign Updates or Language by click or tap. Support keyboard interaction and Escape.", "Abre Novedades o Idioma con un clic o toque. Admite el teclado y el cierre con Escape.", "活动进展或语言菜单用点击或触屏开启，支持键盘操作和 Escape 关闭。"],
+    sticky: ["Sticky navigation", "Navegación fija", "导航吸顶"],
+    stickyNote: ["Keep site navigation visible on public pages. Use a compact progress row in the fan journey.", "Mantén visible la navegación en páginas públicas. Usa una fila de progreso compacta en el recorrido.", "公开页用吸顶导航，参与流程用紧凑步骤条。"],
+    smooth: ["Smooth scrolling", "Desplazamiento suave", "平滑滚动"],
+    smoothNote: ["Use it for in-page links. Keep the destination below the sticky header.", "Úsalo en los enlaces internos y deja espacio bajo el encabezado fijo.", "用于同页跳转，锚点留出吸顶导航高度。"],
+    backTop: ["Back to top", "Volver arriba", "回到顶部"],
+    topNote: ["Offer it on long lists of fan feedback and receipts.", "Inclúyelo en listas largas de comentarios y comprobantes.", "用于匿名反馈和收据长页。"],
+    reveal: ["Scroll reveal", "Aparición al desplazarse", "滚动渐现"],
+    revealNote: ["Reveal update cards once. Show forms, error messages and evidence immediately.", "Anima las tarjetas de novedades una vez. Muestra de inmediato los formularios, errores y pruebas.", "阶段卡首次进入视区时轻微渐入。表单、错误提示和证据直接显示。"],
+    secondPass: ["Limited trials", "Pruebas localizadas", "第二轮试做"],
+    magnetic: ["Magnetic button", "Botón magnético", "磁吸按钮"],
+    magneticNote: ["Move only the inner treatment of Pick a Song so its hit area stays fixed.", "Mueve el contenido visual de Elige una canción y conserva fija la zona de pulsación.", "只移动首页选歌按钮的视觉内层，点击区域保持固定。"],
+    spotlight: ["Cursor spotlight", "Luz que sigue al puntero", "光标聚光灯"],
+    spotlightNote: ["Try a soft light against the desktop stage background and keep text contrast steady.", "Prueba una luz suave sobre el fondo del escenario en escritorio y conserva el contraste del texto.", "仅在桌面首屏背景试柔和聚光，文字对比度保持稳定。"],
+    tilt: ["Card tilt", "Inclinación de tarjetas", "倾斜卡片"],
+    tiltNote: ["Try it on paper swatches. Keep the writing preview flat.", "Pruébala en las muestras de papel y mantén plana la vista de escritura.", "在纸样上试轻微倾斜，书写区域保持平直。"],
+    cursor: ["Custom cursor", "Puntero personalizado", "自定义光标"],
+    cursorNote: ["Try a small Preview label beside the existing pointer in the delivery preview.", "Prueba una pequeña etiqueta de Vista previa junto al puntero en la previsualización del envío.", "在投递预览里，试着让一个小小的“预览”提示跟随光标。"],
+    keyScenes: ["Key storyboard moments", "Momentos clave del guion visual", "故事板关键画面"],
+    sceneNotes: ["Show the curtain opening to search, a paper swatch moving into the preview, a delivery gesture before confirmation, and a receipt emerging from its slot. Touch input and reduced-motion settings still expose each final state.", "Muestra cómo se abre el telón, la muestra pasa a la vista de escritura, el gesto precede al envío y el comprobante sale de su ranura. Todos los estados finales están disponibles con controles táctiles y con movimiento reducido.", "画出拉幕进入搜索、纸样进入书写预览、投递动作预览及小票出纸。触屏或减少动态效果时也能直接进入各最终状态。"],
+    designReferences: ["Design references", "Referencias de diseño", "设计参考"],
+    pinterestNotes: ["Use the stage-like slide transition for Home → Find It. Bring layered, selectable paper into Write It, hanging letters into the feedback archive, and the paper roll and printer slot into Show Your Receipts.", "Usa una transición de telón entre el inicio y la búsqueda. Adapta las capas de papel a la escritura, las cartas colgantes al archivo de comentarios y el rollo con ranura a los comprobantes.", "首页到选歌用滑动拉幕过场。写信借鉴层叠纸张与选中样式，公开反馈用悬挂信纸，收据用纸卷和打印出纸口。"],
+    smartHome: ["Distinct controls and device states inspire commitment cards with a visible status, one main action and immediate feedback.", "Sus controles y estados diferenciados inspiran tarjetas de compromisos con un estado visible, una acción principal y una respuesta inmediata.", "把控制模块和可见状态借到整改卡片，每张卡有一个明确状态和一个主要操作。"],
+    spatial: ["A selected tile moves into a readable foreground panel. Use that relationship between the four paper swatches and the writing preview.", "La pieza elegida pasa a un panel legible en primer plano. Aplica esa relación a las cuatro muestras de papel y la vista de escritura.", "选中卡片滑入前景的可读面板。借这个关系组织四款纸样和稳定的书写预览。"],
+    forecast: ["Adapt the summary-first layout and ordered forecast strip into a commitment overview and dated milestones. Put the update history below the current status on mobile.", "Adapta el resumen y la franja cronológica a un estado actual con hitos fechados. En móvil, el historial aparece después del estado actual.", "把先显示总览、再按日期排的结构借到收据。手机上先显示当期状态，再浏览更新时间线。"],
+    aurora: ["Adapt the split progress and task layout for Find, Write and Send. On mobile, put a compact progress row above the current task.", "Adapta la separación entre progreso y tarea a Buscar, Escribir y Enviar. En móvil, pon una fila de progreso encima del paso actual.", "把步骤说明和当前任务分开的布局借到选歌、写信、投递。手机上把步骤条放在当前任务上方。"],
+    boardTitle: ["First Web Board", "Primer tablero de diseño", "第一张设计板"],
+    boardNotes: ["Show the five fan screens together, with a feedback note and a receipt beside them. Detail Home, Write It and the receipt view first. Use concert photography, strong headlines and paper textures in the notes and receipts.", "Muestra juntas las cinco pantallas del recorrido, con una nota y un comprobante al lado. Detalla primero el inicio, la escritura y el comprobante. Usa fotos de conciertos, titulares marcados y texturas de papel en notas y comprobantes.", "五张粉丝流程草图并排，旁边放反馈信纸和收据示例。先细化首页、写信与收据，配合演出摄影、粗标题与纸张纹理。"],
+    footer: ["Low-fidelity architecture and interaction previews", "Arquitectura de baja fidelidad y vistas previas interactivas", "低保真架构稿与交互预览"],
+    campaignTitle: ["Hit Us With a Song", "Dale voz con una canción", "用一首歌，让我们听见"],
+    campaignSlogan: ["Love us. Hate us. Just make us listen.", "Quiérenos. Ódianos. Pero haz que te escuchemos.", "爱也好，恨也好。一定要让我们听见。"],
+    playlistTitle: ["The Unfiltered Playlist", "La lista sin filtros", "原声歌单"],
+    actionsTitle: ["We Heard You", "Te escuchamos", "你的声音，我们听见了"],
+    concertTitle: ["The Listening Concert", "El concierto de la escucha", "倾听音乐会"],
+    receiptsTitle: ["Show Your Receipts", "Que hablen los comprobantes", "让收据说话"],
+    priceTitle: ["Behind the Price", "Detrás del precio", "票价背后"],
+    pinDesign: ["Web & Interactive Design", "Diseño web e interactivo", "网页与交互设计"],
+    pinFragments: ["Interactive Fragments", "Fragmentos interactivos", "交互片段"],
+    pinPrinter: ["Receipt printer", "Impresora de comprobantes", "收据打印机"],
+    boardMeta: ["A design companion to the paper theatre, with scene sketches, interaction notes and references.", "Una guía de diseño del teatro de papel con bocetos de las escenas, notas de interacción y referencias.", "纸剧场设计手记，收录各幕草图、交互设计与参考资料。"],
+    boardPageTitle: ["Hit Us With a Song · Campaign website architecture", "Dale voz con una canción · Arquitectura del sitio", "用一首歌，让我们听见 · 活动网站架构"]
+  };
+
+  const localeNames = { en: "English", es: "Español", "zh-Hans": "简体中文" };
+  const regionLanguages = { US: "en", GB: "en", MX: "es", ES: "es", CN: "zh-Hans" };
+  const languageSelect = document.querySelector("#interface-language");
+  const regionSelect = document.querySelector("#region");
+  const languageMenu = document.querySelector("#language-settings");
+  const suggestion = document.querySelector("#use-suggestion");
+  const hint = document.querySelector("#locale-hint");
+  const activeLanguage = document.querySelector("#active-language");
+  const exampleDate = document.querySelector("#example-date");
+  const header = document.querySelector(".topbar");
+
+  const bindings = [...document.querySelectorAll("[data-copy], [data-placeholder], [data-label], [data-meta]")].map(node => {
+    const attribute = node.dataset.meta ? "content" : node.dataset.placeholder ? "placeholder" : node.dataset.label ? "aria-label" : null;
+    const key = node.dataset.copy ?? node.dataset.placeholder ?? node.dataset.label ?? node.dataset.meta;
+    return { node, attribute, key };
+  });
+
+  const localeIndex = { en: 0, es: 1, "zh-Hans": 2 };
+  function translated(key) {
+    return copy[key][localeIndex[languageSelect.value]];
+  }
+
+  function deviceSuggestion() {
+    for (const language of navigator.languages?.length ? navigator.languages : [navigator.language]) {
+      if (/^en(?:-|$)/i.test(language)) return "en";
+      if (/^es(?:-|$)/i.test(language)) return "es";
+      const parts = language.toLowerCase().split("-");
+      if (parts[0] === "zh" && !parts.some(part => ["hant", "tw", "hk", "mo"].includes(part))) return "zh-Hans";
+    }
+    return "en";
+  }
+
+  function updateRegion() {
+    const locale = languageSelect.value;
+    const region = regionSelect.value;
+    const recommended = region === "auto" ? deviceSuggestion() : regionLanguages[region];
+    suggestion.hidden = recommended === locale;
+    suggestion.dataset.locale = recommended;
+    suggestion.textContent = localeNames[recommended];
+    suggestion.lang = recommended;
+    if (!suggestion.hidden) {
+      hint.textContent = translated("suggestion");
+    }
+    const deviceLocale = navigator.language || "en-US";
+    const formatRegion = region === "auto" ? new Intl.Locale(deviceLocale).region : region;
+    const dateLocale = formatRegion ? `${locale}-${formatRegion}` : locale;
+    exampleDate.textContent = new Intl.DateTimeFormat(dateLocale, {
+      dateStyle: "medium",
+      timeZone: "UTC"
+    }).format(new Date(exampleDate.dateTime + "T00:00:00Z"));
+  }
+
+  function renderLocale() {
+    document.documentElement.lang = languageSelect.value;
+    activeLanguage.textContent = localeNames[languageSelect.value];
+    activeLanguage.lang = languageSelect.value;
+    for (const { node, key, attribute } of bindings) {
+      const text = translated(key);
+      if (attribute) node.setAttribute(attribute, text);
+      else node.textContent = text;
+    }
+    updateRegion();
+    updateAnchorOffset();
+  }
+
+  function updateAnchorOffset() {
+    const offset = Math.ceil(header.getBoundingClientRect().height) + 12;
+    document.documentElement.style.setProperty("--anchor-offset", `${offset}px`);
+  }
+
+  function rememberLocale() {
+    try {
+      localStorage.setItem("hit-us-architecture-locale", JSON.stringify({
+        language: languageSelect.value,
+        region: regionSelect.value
+      }));
+    } catch {
+      // The current selection still works when storage is unavailable.
+    }
+  }
+
+  try {
+    const saved = JSON.parse(localStorage.getItem("hit-us-architecture-locale"));
+    if (saved && Object.hasOwn(localeNames, saved.language)) languageSelect.value = saved.language;
+    if (saved && (saved.region === "auto" || Object.hasOwn(regionLanguages, saved.region))) {
+      regionSelect.value = saved.region;
+    }
+  } catch {
+    // Keep the English default and device preference option.
+  }
+
+  for (const select of [languageSelect, regionSelect]) {
+    select.addEventListener("change", () => {
+      renderLocale();
+      rememberLocale();
+    });
+  }
+  suggestion.addEventListener("click", () => {
+    languageSelect.value = suggestion.dataset.locale;
+    renderLocale();
+    rememberLocale();
+    languageSelect.focus();
+  });
+  languageMenu.addEventListener("keydown", event => {
+    if (event.key === "Escape" && languageMenu.open) {
+      event.preventDefault();
+      languageMenu.open = false;
+      languageMenu.querySelector("summary").focus();
+    }
+  });
+  document.addEventListener("pointerdown", event => {
+    if (languageMenu.open && !languageMenu.contains(event.target)) languageMenu.open = false;
+  });
+  const paperPicker = document.querySelector(".paper-picker");
+  const paperPreview = document.querySelector("#paper-preview");
+  paperPicker.addEventListener("change", event => {
+    paperPreview.dataset.paper = event.target.value;
+  });
+  // Browsers may restore the radio selection after a reload.
+  paperPreview.dataset.paper = paperPicker.querySelector("input:checked").value;
+  function openLinkedReceipt() {
+    if (location.hash === "#receipt-example") document.querySelector("#receipt-example").open = true;
+  }
+  window.addEventListener("hashchange", openLinkedReceipt);
+  openLinkedReceipt();
+  new ResizeObserver(updateAnchorOffset).observe(header);
+  renderLocale();
+})();
+</script>
+</body>
+</html>
