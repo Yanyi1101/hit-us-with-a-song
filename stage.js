@@ -256,6 +256,21 @@ msg.oninput=()=>{msg.removeAttribute("aria-invalid");writeError=false;$("#write-
 $("#to-send").onclick=()=>{if(!msg.value.trim()){writeError=true;flip(true);return;}show("send");};
 const arena=$("#arena"),parcel=$("#parcel"),target=$("#target");
 let drag=null,deliveryTimer,flight;
+// Mouse and touch users can keep writing after choosing ink. Keyboard users
+// retain the radio group's native arrow-key navigation.
+let writingField = msg;
+for (const field of [msg, $("#lyric-entry")]) {
+  field.addEventListener("focus", () => { writingField = field; });
+}
+let inkPointer = false;
+$("#inks").onpointerdown = () => { inkPointer = true; };
+$("#inks").onpointercancel = $("#inks").onkeydown = () => { inkPointer = false; };
+$("#inks").onclick = event => {
+  if (inkPointer && event.target.matches('input[name="ink"]')) {
+    inkPointer = false;
+    writingField.focus({preventScroll:true});
+  }
+};
 $("#inks").onchange=e=>$("#folio").style.setProperty("--writing-ink",e.target.value);
 function stopDelivery(){
   clearTimeout(deliveryTimer);
