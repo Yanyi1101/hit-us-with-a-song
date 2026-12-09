@@ -53,18 +53,22 @@ function paint(){
     $("#delivered-via").textContent = t("via") + " · " + t(delivered.gesture || "simpleName");
   }
   const paperSrc = i => language === "en" ? files[i] : files[i].replace(".webp", "." + language + ".webp");
-  all("#papers img").forEach((img,i) => img.setAttribute("src",paperSrc(i)));
-  $("#front").setAttribute("src",paperSrc(paper));
-  const cover = 'url("' + new URL(paperSrc(paper), location.href).href + '")';
-  $("#parcel").style.setProperty("--parcel-img",cover);
+  const image = $("#front img");
+  const src = paperSrc(paper);
+  if (scene === "write" && image.getAttribute("src") !== src) {
+    image.hidden = true;
+    image.onload = () => { image.hidden = false; };
+    image.src = src;
+  }
+  const cover = 'url("' + new URL(src, location.href).href + '")';
   $("#folio").style.setProperty("--art",cover);
   const suggested=recommendation();
   $("#suggest").hidden=suggested===language;$("#suggest").textContent=t("suggest")+" · "+$("#lang option[value='"+suggested+"']").textContent;
   $("#flip").textContent=t($("#folio").classList.contains("turned")?"cover":"turn");
   $("#instructions").textContent=t(mode+"Hint");$("#song-status").textContent=notice?t(notice):trackLabel(chosen);
   $("#write-status").textContent=writeError?t("needText"):"";$("#drop-status").textContent=$("#arena").classList.contains("in-range") ? t("ready") : missed ? t("miss") : "";
-  all(".songname").forEach(el=>el.textContent=trackLabel(selectedTrack));$("#front").alt=paperNames[paper][langIndex()];
-  all("#papers button").forEach((b,i)=>{b.setAttribute("aria-label",paperNames[i][langIndex()]);b.title=paperNames[i][langIndex()];});
+  all(".songname").forEach(el=>el.textContent=trackLabel(selectedTrack));$("#front img").alt=paperNames[paper][langIndex()];
+  all("#papers button").forEach((b,i)=>{b.setAttribute("aria-label",paperNames[i][langIndex()]);b.title=paperNames[i][langIndex()];b.querySelector(".paper-name").textContent=b.title;});
   $("#message").placeholder=t("feedbackPlaceholder");
   $("#message").setAttribute("aria-invalid", String(writeError));
   renderLyrics();
@@ -237,11 +241,26 @@ function flip(back){
 }
 function selectPaper(i){
   paper=i;
-  $("#folio").style.setProperty("--stock",stocks[i]);
+  for (const element of [$("#folio"), $("#parcel")]) {
+    element.style.setProperty("--paper-position", (i * 20) + "%");
+    element.style.setProperty("--stock", stocks[i]);
+  }
   $("#folio").dataset.paper=String(i);
   all("#papers button").forEach((b,n)=>b.setAttribute("aria-pressed",String(n===i)));paint();
 }
-files.forEach((src,i)=>{const b=document.createElement("button"),img=new Image();img.src=src;img.alt="";b.style.setProperty("--angle",[-4,2,3,-2,3,-3][i]+"deg");b.append(img);b.onclick=()=>{selectPaper(i);flip(false);};$("#papers").append(b);});
+files.forEach((_, i) => {
+  const button = document.createElement("button");
+  const preview = document.createElement("span");
+  const name = document.createElement("span");
+  preview.className = "paper-preview";
+  name.className = "paper-name";
+  button.style.setProperty("--angle", [-4,2,3,-2,3,-3][i] + "deg");
+  button.style.setProperty("--paper-position", (i * 20) + "%");
+  button.style.setProperty("--stock", stocks[i]);
+  button.append(preview, name);
+  button.onclick = () => { selectPaper(i); flip(false); };
+  $("#papers").append(button);
+});
 $("#flip").onclick=()=>flip(!$("#folio").classList.contains("turned"));
 const msg=$("#message"),quill=$("#quill");
 function nib(x,y){quill.style.left=x+"px";quill.style.top=y+"px";}
